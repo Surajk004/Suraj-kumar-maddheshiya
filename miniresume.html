@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Mini Resume Builder — Single File</title>
+  <style>
+    :root{
+      --bg:#0f172a;        /* slate-900 */
+      --panel:#111827;     /* gray-900 */
+      --ink:#e5e7eb;       /* gray-200 */
+      --muted:#9ca3af;     /* gray-400 */
+      --brand:#22c55e;     /* green-500 */
+      --chip:#1f2937;      /* gray-800 */
+      --paper:#0b1022;     /* darker bg for resume edge */
+      --shadow: 0 10px 25px rgba(0,0,0,.35);
+    }
+    *{box-sizing:border-box}
+    html,body{height:100%}
+    body{
+      margin:0; font:16px/1.5 system-ui, -apple-system, Segoe UI, Roboto, Ubuntu, Cantarell, Noto Sans, Arial, "Apple Color Emoji","Segoe UI Emoji";
+      background: radial-gradient(1200px 600px at 20% -10%, #1f2937 0%, transparent 60%),
+                  radial-gradient(1200px 600px at 120% 20%, #0b1324 0%, transparent 50%),
+                  var(--bg);
+      color:var(--ink);
+    }
+    .app{display:grid; grid-template-columns: 360px 1fr; gap:20px; max-width:1100px; margin:40px auto; padding:0 16px}
+    @media (max-width:900px){.app{grid-template-columns:1fr;}}
+
+    .card{background:linear-gradient(180deg,rgba(255,255,255,.04),rgba(255,255,255,.02)); border:1px solid rgba(255,255,255,.08); border-radius:16px; box-shadow:var(--shadow)}
+    .panel{padding:18px}
+    h1{font-size:20px; margin:0 0 10px}
+    .sub{color:var(--muted); font-size:13px}
+
+    label{display:block; font-size:12px; color:var(--muted); margin:10px 0 6px}
+    input, textarea{width:100%; background:#0b1222; border:1px solid #1f2937; color:var(--ink); border-radius:10px; padding:10px 12px}
+    textarea{min-height:72px; resize:vertical}
+    .grid{display:grid; grid-template-columns:1fr 1fr; gap:10px}
+    .row{display:flex; gap:10px}
+    .btn{appearance:none; border:1px solid rgba(255,255,255,.15); background:#111827; color:var(--ink); padding:10px 14px; border-radius:12px; cursor:pointer}
+    .btn:hover{border-color:rgba(255,255,255,.3)}
+    .btn.brand{background:linear-gradient(90deg,#16a34a,#22c55e); border:none; color:#05110a; font-weight:700}
+
+    /* Resume preview */
+    .resume-wrap{padding:20px}
+    .resume{background:linear-gradient(180deg,#0b1222,#0a1020); border:1px solid rgba(255,255,255,.08); border-radius:18px; overflow:hidden}
+    .resume .top{display:flex; gap:18px; padding:22px; border-bottom:1px solid rgba(255,255,255,.08); background: radial-gradient(800px 300px at -10% -40%, rgba(34,197,94,.18), transparent 60%)}
+    .avatar{width:72px; height:72px; border-radius:14px; background: #07111d; display:grid; place-items:center; font-weight:800; font-size:22px; color:#a7f3d0; border:1px solid rgba(34,197,94,.3)}
+    .name{font-size:24px; font-weight:800}
+    .title{color:var(--muted); margin-top:2px}
+    .contacts{margin-top:10px; display:flex; flex-wrap:wrap; gap:8px}
+    .pill{font-size:12px; color:#a7f3d0; border:1px solid rgba(34,197,94,.35); padding:6px 10px; border-radius:999px}
+
+    .section{padding:18px 22px}
+    .section h2{font-size:13px; letter-spacing:.12em; color:#86efac; margin:0 0 10px}
+    .summary{color:#e5e7eb}
+
+    .chips{display:flex; flex-wrap:wrap; gap:8px}
+    .chip{background:var(--chip); border:1px solid rgba(255,255,255,.08); padding:6px 10px; border-radius:999px; font-size:12px}
+
+    .project{padding:12px 0}
+    .project h3{margin:0; font-size:15px}
+    .project p{margin:6px 0 0; color:#d1d5db}
+
+    .actions{display:flex; gap:10px; flex-wrap:wrap; margin-top:14px}
+
+    /* Print: only print the resume panel */
+    @media print{
+      body{background:white}
+      .app{display:block; margin:0; padding:0}
+      .card, .panel{box-shadow:none}
+      .panel:first-child, .actions{display:none}
+      .resume-wrap{padding:0}
+      .resume{border:none; border-radius:0}
+    }
+  </style>
+</head>
+<body>
+
+  <div class="app">
+    <!-- Left: Form -->
+    <div class="card panel">
+      <h1>Mini Resume Builder</h1>
+      <div class="sub">Fill the form. The preview updates live. Print to PDF or export clean HTML.</div>
+
+      <label>Name</label>
+      <input id="name" placeholder="Suraj Maddheshiya" value="Suraj Maddheshiya" />
+
+      <label>Professional Title</label>
+      <input id="role" placeholder="Mechanical Engineer | CATIA V5" value="Mechanical Engineer | CATIA V5" />
+
+      <div class="grid">
+        <div>
+          <label>Email</label>
+          <input id="email" placeholder="you@email.com" value="you@email.com" />
+        </div>
+        <div>
+          <label>Phone</label>
+          <input id="phone" placeholder="+91-98765 43210" value="+91-98765 43210" />
+        </div>
+      </div>
+
+      <label>Location</label>
+      <input id="location" placeholder="Varanasi, IN" value="Varanasi, IN" />
+
+      <label>LinkedIn URL</label>
+      <input id="linkedin" placeholder="linkedin.com/in/username" value="linkedin.com/in/username" />
+
+      <label>GitHub / Portfolio URL</label>
+      <input id="github" placeholder="github.com/username or your-portfolio.site" />
+
+      <label>Summary</label>
+      <textarea id="summary" placeholder="3–4 lines about your strengths, tech stack, and achievements.">Mechanical engineering student skilled in CATIA V5, GD&T, and battery thermal management. Built cooling plate prototypes and automated drawings; seeking an entry-level design role.</textarea>
+
+      <label>Skills (comma separated)</label>
+      <input id="skills" placeholder="CATIA V5, SolidWorks, GD&T, BTMS, FEA, MATLAB" value="CATIA V5, SolidWorks, GD&T, BTMS, FEA, MATLAB" />
+
+      <div class="grid">
+        <div>
+          <label>Project 1 — Title</label>
+          <input id="p1t" placeholder="Serpentine Cooling Plate" value="Serpentine Cooling Plate" />
+          <label>Project 1 — Description</label>
+          <textarea id="p1d" placeholder="What you designed, tools used, measurable impact.">Modeled a 300×150 mm cooling plate with serpentine channels in CATIA; improved pressure drop by 9% through geometry iteration.</textarea>
+        </div>
+        <div>
+          <label>Project 2 — Title</label>
+          <input id="p2t" placeholder="Quadcopter Frame" value="Quadcopter Frame" />
+          <label>Project 2 — Description</label>
+          <textarea id="p2d" placeholder="What you designed, tools used, measurable impact.">Designed a lightweight quadcopter frame; reduced mass 12% using topology-inspired ribbing while meeting stiffness targets.</textarea>
+        </div>
+      </div>
+
+      <div class="actions">
+        <button class="btn brand" id="printBtn">Print / Save as PDF</button>
+        <button class="btn" id="exportBtn">Export Clean HTML</button>
+        <button class="btn" id="themeBtn">Toggle Theme</button>
+      </div>
+
+    </div>
+
+    <!-- Right: Preview -->
+    <div class="card resume-wrap">
+      <div class="resume" id="resume">
+        <div class="top">
+          <div class="avatar" id="avatar">SM</div>
+          <div>
+            <div class="name" id="v_name">Suraj Maddheshiya</div>
+            <div class="title" id="v_role">Mechanical Engineer | CATIA V5</div>
+            <div class="contacts" id="contacts"></div>
+          </div>
+        </div>
+
+        <div class="section">
+          <h2>SUMMARY</h2>
+          <div class="summary" id="v_summary"></div>
+        </div>
+
+        <div class="section">
+          <h2>SKILLS</h2>
+          <div class="chips" id="v_skills"></div>
+        </div>
+
+        <div class="section">
+          <h2>PROJECTS</h2>
+          <div id="v_projects"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const $ = (id)=>document.getElementById(id);
+
+    const state = {
+      name: $("name").value,
+      role: $("role").value,
+      email: $("email").value,
+      phone: $("phone").value,
+      location: $("location").value,
+      linkedin: $("linkedin").value,
+      github: $("github").value,
+      summary: $("summary").value,
+      skills: $("skills").value,
+      projects:[
+        {t: $("p1t").value, d: $("p1d").value},
+        {t: $("p2t").value, d: $("p2d").value}
+      ],
+      dark:true
+    };
+
+    function initials(name){
+      return name.trim().split(/\s+/).map(w=>w[0]).slice(0,2).join('').toUpperCase();
+    }
+
+    function linkPill(label, url){
+      if(!url) return '';
+      const safe = url.replace(/^https?:\/\//,'');
+      const href = url.startsWith('http') ? url : 'https://' + safe;
+      return `<a class="pill" href="${href}" target="_blank" rel="noopener">${label}: ${safe}</a>`
+    }
+
+    function render(){
+      $("v_name").textContent = state.name || 'Your Name';
+      $("v_role").textContent = state.role || '';
+      $("avatar").textContent = initials(state.name || '');
+
+      const contactsHTML = [
+        state.email?`<span class="pill">${state.email}</span>`:'',
+        state.phone?`<span class="pill">${state.phone}</span>`:'',
+        state.location?`<span class="pill">${state.location}</span>`:'',
+        linkPill('LinkedIn', state.linkedin),
+        linkPill('GitHub', state.github)
+      ].filter(Boolean).join('');
+      $("contacts").innerHTML = contactsHTML;
+
+      $("v_summary").textContent = state.summary || '';
+
+      const chips = (state.skills||'')
+        .split(',')
+        .map(s=>s.trim()).filter(Boolean)
+        .map(s=>`<span class="chip">${s}</span>`).join('');
+      $("v_skills").innerHTML = chips || '<span class="chip">Add your skills</span>';
+
+      const projHTML = state.projects
+        .filter(p=>p.t || p.d)
+        .map(p=>`<div class="project"><h3>${p.t||'Project Title'}</h3><p>${p.d||''}</p></div>`)
+        .join('');
+      $("v_projects").innerHTML = projHTML || '<div class="project"><h3>Project Title</h3><p>Describe your project impact, tools, and metrics.</p></div>';
+    }
+
+    // Bind inputs
+    const bind = (id, key)=>{
+      $(id).addEventListener('input', e=>{ state[key] = e.target.value; render(); });
+    };
+    bind('name','name'); bind('role','role'); bind('email','email'); bind('phone','phone');
+    bind('location','location'); bind('linkedin','linkedin'); bind('github','github');
+    bind('summary','summary'); bind('skills','skills');
+
+    $("p1t").addEventListener('input', e=>{ state.projects[0].t = e.target.value; render();});
+    $("p1d").addEventListener('input', e=>{ state.projects[0].d = e.target.value; render();});
+    $("p2t").addEventListener('input', e=>{ state.projects[1].t = e.target.value; render();});
+    $("p2d").addEventListener('input', e=>{ state.projects[1].d = e.target.value; render();});
+
+    // Actions
+    $("printBtn").addEventListener('click', ()=>window.print());
+
+    $("exportBtn").addEventListener('click', ()=>{
+      const content = document.querySelector('#resume').outerHTML;
+      const styles = `
+        <style>
+        body{margin:0;background:#fff;color:#111;font:16px/1.5 system-ui}
+        .resume{max-width:800px;margin:30px auto;border:1px solid #e5e7eb;border-radius:16px;overflow:hidden}
+        .top{display:flex;gap:16px;padding:18px;border-bottom:1px solid #e5e7eb;background:#f8fafc}
+        .avatar{width:64px;height:64px;border-radius:12px;background:#ecfdf5;display:grid;place-items:center;font-weight:800}
+        .name{font-size:22px;font-weight:800}
+        .title{color:#475569}
+        .pill{display:inline-block;border:1px solid #d1d5db;border-radius:999px;padding:4px 8px;font-size:12px;color:#064e3b;margin:4px 6px 0 0}
+        .section{padding:16px 18px}
+        .section h2{font-size:12px;letter-spacing:.12em;color:#047857;margin:0 0 8px}
+        .chips{display:flex;flex-wrap:wrap;gap:6px}
+        .chip{border:1px solid #e5e7eb;border-radius:999px;padding:4px 8px;font-size:12px;background:#f8fafc}
+        .project{padding:8px 0}
+        .project h3{margin:0;font-size:15px}
+        .project p{margin:6px 0 0;color:#334155}
+        </style>`;
+      const w = window.open('', '_blank');
+      w.document.write('<!DOCTYPE html><html><head><meta charset="UTF-8"><title>Exported Resume</title>'+styles+'</head><body>'+content+'</body></html>');
+      w.document.close();
+    });
+
+    $("themeBtn").addEventListener('click', ()=>{
+      state.dark = !state.dark;
+      if(state.dark){
+        document.documentElement.style.setProperty('--bg','#0f172a');
+      } else {
+        document.documentElement.style.setProperty('--bg','#f3f4f6');
+      }
+    });
+
+    render();
+  </script>
+</body>
+</html>
